@@ -51,7 +51,7 @@ public final class CustomerDirectoryResource {
         try {
             return jsonMapper.writeValueAsString(value);
         } catch (IOException e) {
-            // Resources have no isError flag. Throwing is how a read fails, and the
+            // Resources do not have an isError flag. Throwing is how a read fails, and the
             // SDK turns it into a JSON-RPC error the client can report.
             throw new IllegalStateException("Could not serialise the directory: " + e.getMessage(), e);
         }
