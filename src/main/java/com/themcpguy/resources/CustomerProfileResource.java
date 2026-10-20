@@ -65,7 +65,7 @@ public final class CustomerProfileResource {
 
         List<CustomerRepository.Contact> contacts = repository.contactsForAsync(customerId).join();
 
-        // LinkedHashMap, not Map.of: Map.of has no defined iteration order, so the fields
+        // LinkedHashMap, not Map.of: Map.of does not define an iteration order, so the fields
         // would come out shuffled, and differently on each JVM run.
         Map<String, Object> profile = new LinkedHashMap<>();
         profile.put("id", customer.id());

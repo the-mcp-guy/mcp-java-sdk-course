@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * A resource read is synchronous and returns contents or throws an exception, so the
- * failing case is asserted with assertThatThrownBy rather than by inspecting a flag.
+ * failing case is asserted with assertThatThrownBy instead of by inspecting a flag.
  */
 class CustomerProfileResourceTest {
 

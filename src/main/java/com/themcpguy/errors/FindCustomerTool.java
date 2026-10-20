@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * Finds exactly one customer, which is where the emptiness trap lives: findFirst()
  * gives an Optional, Mono.justOrEmpty turns "absent" into an empty Mono, and an empty
- * Mono means the handler emits nothing at all.
+ * Mono means the handler finishes without emitting a result.
  * <p>
  * Registered twice by ErrorsMcpServer, once with defaultIfEmpty and once without, so
  * the difference is visible on the wire.
@@ -52,8 +52,8 @@ public final class FindCustomerTool {
         String name = handleEmpty ? "find_customer" : "find_customer_broken";
         Tool definition = Tool.builder(name, jsonMapper, SCHEMA)
                 .description(handleEmpty
-                        ? "Look up one customer by exact id. Reports clearly when there is no such customer."
-                        : "The same lookup with no defaultIfEmpty, kept only to show what a silent handler does.")
+                        ? "Look up one customer by exact id. Reports clearly when the customer does not exist."
+                        : "The same lookup without defaultIfEmpty, kept only to show what a silent handler does.")
                 .build();
 
         return AsyncToolSpecification.builder()
@@ -76,8 +76,8 @@ public final class FindCustomerTool {
                 .map(this::toResult);
 
         if (handleEmpty) {
-            // Without this line the handler completes without emitting, the SDK writes no
-            // response, and the client waits until its own timeout expires.
+            // Without this line the handler completes without emitting, the SDK does not write
+            // a response, and the client waits until its own timeout expires.
             found = found.defaultIfEmpty(Results.error("No customer with id '" + customerId + "'"));
         }
 

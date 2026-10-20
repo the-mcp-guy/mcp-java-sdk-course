@@ -62,7 +62,7 @@ class ResourcesServerIT {
     }
 
     @Test
-    @DisplayName("the badge template answers with base64 rather than text")
+    @DisplayName("the badge template answers with base64 instead of text")
     void shouldReadTheBadgeAsBinary() {
         ReadResourceResult result = client.readResource(
                 ReadResourceRequest.builder("customers://CUST-2/badge.png").build());

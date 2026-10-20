@@ -10,14 +10,16 @@
 
     <properties>
         <!-- `release` is what the compiler actually honours; setting `source`/`target`
-             alongside it has no effect. -->
+             alongside it does not affect anything. -->
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
     <dependencyManagement>
         <dependencies>
-            <!-- Class 9. Manages the Spring Boot versions so the starter below needs none. -->
+            <!-- Class 9. The Spring Boot bill of materials. It sets the version of every
+                 library it manages, which is why the starter, Logback and the test libraries
+                 below are written without a version. -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
@@ -29,10 +31,12 @@
     </dependencyManagement>
 
     <dependencies>
-        <!-- MCP Java SDK 2.0.0 is GA (the earlier 1.1.x and 1.0.x lines are still patched).
-             The bundled `mcp` artifact pulls in mcp-core plus mcp-json-jackson3, which uses
-             Jackson 3's `tools.jackson` packages. We take mcp-core with mcp-json-jackson2
-             instead, so you get the familiar `com.fasterxml.jackson` ObjectMapper. -->
+        <!-- MCP Java SDK 2.0.0, the release this course is built on. Newer releases exist
+             and the older 1.1.x line is still patched; the version box in Class 1 has the
+             current numbers. The bundled `mcp` artifact pulls in mcp-core plus
+             mcp-json-jackson3, which uses Jackson 3's `tools.jackson` packages. We take
+             mcp-core with mcp-json-jackson2 instead, so you get the familiar
+             `com.fasterxml.jackson` ObjectMapper. -->
         <dependency>
             <groupId>io.modelcontextprotocol.sdk</groupId>
             <artifactId>mcp-core</artifactId>
@@ -50,35 +54,43 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- Logging (SLF4J + Logback) -->
+        <!-- Logging (SLF4J + Logback). From Class 9 the BOM sets the version. A version
+             written here would still be used for logback-classic, while the BOM decides
+             logback-core underneath it, and Logback prints status lines to stdout when
+             the two differ. -->
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
-            <version>1.5.34</version>
         </dependency>
 
-        <!-- Used from Class 7 onwards -->
+        <!-- Used from Class 7 onwards. From Class 9 the BOM sets the version. -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>5.11.0</version>
             <scope>test</scope>
         </dependency>
 
-        <!-- Class 7. assertThat(...) reads better than assertEquals(expected, actual). -->
+        <!-- Class 7. assertThat(...) reads better than assertEquals(expected, actual).
+             From Class 9 the BOM sets the version. -->
         <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
-            <version>3.27.7</version>
             <scope>test</scope>
         </dependency>
 
-        <!-- Class 7. StepVerifier, for asserting on a Mono without blocking.
-             Kept in step with the reactor-core that mcp-core brings in. -->
+        <!-- Class 7. StepVerifier, for asserting on a Mono without blocking. From Class 9
+             the BOM sets this version and the reactor-core version under mcp-core, so the
+             two match. -->
         <dependency>
             <groupId>io.projectreactor</groupId>
             <artifactId>reactor-test</artifactId>
-            <version>3.7.0</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Class 9. @SpringBootTest, for the test that sends a foreign Origin. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -111,11 +123,13 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- Builds a runnable fat JAR, which is what Claude Desktop launches -->
+            <!-- Builds a runnable fat JAR: one JAR with every dependency copied inside it,
+                 so it does not need anything else on the classpath. It is what Claude
+                 Desktop launches. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.6.0</version>
+                <version>3.6.2</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -125,6 +139,11 @@
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>com.themcpguy.HelloMcpServer</mainClass>
                                 </transformer>
+                                <!-- Libraries register implementations in META-INF/services files,
+                                     and the SDK uses one to find its JSON mapper. This transformer
+                                     merges those files as it shades, so one JAR's copy does not
+                                     overwrite another's. -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                             </transformers>
                         </configuration>
                     </execution>

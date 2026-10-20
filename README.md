@@ -42,8 +42,8 @@ git checkout class_9
 
 ## Prerequisites
 
-- **Java 17 minimum, Java 21 recommended.** The MCP Java SDK requires 17; the
-  course targets 21 so we can use virtual threads later on.
+- **Java 21.** The MCP Java SDK itself runs on 17, but the course code uses
+  `Math.clamp` (Class 3) and `Thread.sleep(Duration)` (Class 6), which need 21.
 - **Maven 3.9+**
 - **Claude Desktop**, which launches the stdio servers and acts as the MCP client
 - **Claude Code or `curl`**, to talk to the HTTP server from Class 9
@@ -55,7 +55,7 @@ java -version
 mvn -version
 ```
 
-You want `21.0.x` (or at least `17.0.x`) from both — note that `mvn -version`
+You want `21.0.x` from both. Note that `mvn -version`
 reports the JDK Maven itself is running on, which is the one that matters.
 
 ## Build and run
@@ -373,10 +373,10 @@ mvn verify          # unit tests, then package, then integration tests
 mvn test            # unit tests only — fast, no JAR needed
 ```
 
-`mvn verify` on this branch runs 28 tests: 17 unit and 11 integration.
+`mvn verify` on this branch runs 30 tests: 19 unit and 11 integration.
 
 ```
-Tests run: 17, Failures: 0, Errors: 0, Skipped: 0     surefire  (*Test)
+Tests run: 19, Failures: 0, Errors: 0, Skipped: 0     surefire  (*Test)
 Tests run: 11, Failures: 0, Errors: 0, Skipped: 0     failsafe  (*IT)
 BUILD SUCCESS
 ```

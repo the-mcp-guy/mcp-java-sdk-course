@@ -48,6 +48,52 @@ public class McpHttpConfig {
         return CustomerRepository.inMemory();
     }
 
+    // The tools, resources and prompts from Classes 3 to 5, one bean each, so the
+    // container builds each of them once and hands them to mcpServer(...) below.
+
+    @Bean
+    public CalculateTool calculateTool(McpJsonMapper jsonMapper) {
+        return new CalculateTool(jsonMapper);
+    }
+
+    @Bean
+    public SearchCustomersTool searchCustomersTool(McpJsonMapper jsonMapper,
+                                                   CustomerRepository customers) {
+        return new SearchCustomersTool(jsonMapper, customers);
+    }
+
+    @Bean
+    public AddContactTool addContactTool(McpJsonMapper jsonMapper, CustomerRepository customers) {
+        return new AddContactTool(jsonMapper, customers);
+    }
+
+    @Bean
+    public CustomerDirectoryResource customerDirectoryResource(McpJsonMapper jsonMapper,
+                                                               CustomerRepository customers) {
+        return new CustomerDirectoryResource(jsonMapper, customers);
+    }
+
+    @Bean
+    public CustomerProfileResource customerProfileResource(McpJsonMapper jsonMapper,
+                                                           CustomerRepository customers) {
+        return new CustomerProfileResource(jsonMapper, customers);
+    }
+
+    @Bean
+    public CustomerBadgeResource customerBadgeResource(CustomerRepository customers) {
+        return new CustomerBadgeResource(customers);
+    }
+
+    @Bean
+    public AccountReviewPrompt accountReviewPrompt(CustomerRepository customers) {
+        return new AccountReviewPrompt(customers);
+    }
+
+    @Bean
+    public EscalationNotePrompt escalationNotePrompt() {
+        return new EscalationNotePrompt();
+    }
+
     /**
      * The Streamable HTTP transport. One endpoint answers both POST and GET, which is
      * what the specification asks for.
@@ -70,7 +116,7 @@ public class McpHttpConfig {
 
     /**
      * The transport is an HttpServlet, but Spring does not route to it until it is
-     * registered. Without this bean the server starts and answers nothing.
+     * registered. Without this bean the server starts and does not answer anything.
      */
     @Bean
     public ServletRegistrationBean<Servlet> mcpServlet(
@@ -86,34 +132,31 @@ public class McpHttpConfig {
 
     @Bean
     public McpAsyncServer mcpServer(HttpServletStreamableServerTransportProvider transport,
-                                    McpJsonMapper jsonMapper,
-                                    CustomerRepository customers) {
-
-        var calculate = new CalculateTool(jsonMapper);
-        var search = new SearchCustomersTool(jsonMapper, customers);
-        var addContact = new AddContactTool(jsonMapper, customers);
-
-        var directory = new CustomerDirectoryResource(jsonMapper, customers);
-        var profile = new CustomerProfileResource(jsonMapper, customers);
-        var badge = new CustomerBadgeResource(customers);
-
-        var accountReview = new AccountReviewPrompt(customers);
-        var escalationNote = new EscalationNotePrompt();
+                                    CalculateTool calculate,
+                                    SearchCustomersTool search,
+                                    AddContactTool addContact,
+                                    CustomerDirectoryResource directory,
+                                    CustomerProfileResource profile,
+                                    CustomerBadgeResource badge,
+                                    AccountReviewPrompt accountReview,
+                                    EscalationNotePrompt escalationNote) {
 
         return McpServer.async(transport)
                 .serverInfo("acme-http", "1.0.0")
                 .capabilities(ServerCapabilities.builder()
                         .tools(true)
-                        // No subscriptions here: this server reads a plain repository,
-                        // so there is nothing to send an update notification about.
+                        // No subscriptions here: this server does not announce changes
+                        // to a resource, so subscribe stays false.
                         .resources(false, true)
                         .prompts(true)
+                        .completions()
                         .build())
                 .tools(AsyncSpecs.asAsync(calculate.spec()), search.spec(), addContact.spec())
                 .resources(directory.spec())
                 .resourceTemplates(profile.spec(), badge.spec())
                 .prompts(AsyncSpecs.asAsync(accountReview.spec()),
                         AsyncSpecs.asAsync(escalationNote.spec()))
+                .completions(AsyncSpecs.asAsync(accountReview.completion()))
                 .build();
     }
 }

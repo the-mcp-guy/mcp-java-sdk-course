@@ -43,7 +43,7 @@ public interface CustomerRepository {
         NONE,
         /** Never answers in time: sleeps well past any sensible timeout. */
         SLOW,
-        /** Fails immediately, the way a database with no connections would. */
+        /** Fails immediately, the way a database whose connection pool is empty would. */
         BROKEN
     }
 
@@ -57,7 +57,7 @@ public interface CustomerRepository {
     }
 
     /**
-     * Seeded with three customers and no contacts. The lists are concurrent because
+     * Seeded with three customers and an empty contact list. The lists are concurrent because
      * the async server dispatches tool calls on several threads, so a search can
      * genuinely overlap an add.
      */

@@ -1,17 +1,22 @@
 package com.themcpguy.prompts;
 
 import com.themcpguy.tools.CustomerRepository;
+import io.modelcontextprotocol.server.McpServerFeatures.SyncCompletionSpecification;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncPromptSpecification;
 import io.modelcontextprotocol.spec.McpError;
+import io.modelcontextprotocol.spec.McpSchema.CompleteResult;
+import io.modelcontextprotocol.spec.McpSchema.CompleteResult.CompleteCompletion;
 import io.modelcontextprotocol.spec.McpSchema.ErrorCodes;
 import io.modelcontextprotocol.spec.McpSchema.GetPromptResult;
 import io.modelcontextprotocol.spec.McpSchema.Prompt;
 import io.modelcontextprotocol.spec.McpSchema.PromptArgument;
 import io.modelcontextprotocol.spec.McpSchema.PromptMessage;
+import io.modelcontextprotocol.spec.McpSchema.PromptReference;
 import io.modelcontextprotocol.spec.McpSchema.Role;
 import io.modelcontextprotocol.spec.McpSchema.TextContent;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -50,12 +55,22 @@ public final class AccountReviewPrompt {
         return new SyncPromptSpecification(definition, (exchange, request) -> get(request.arguments()));
     }
 
+    /**
+     * Suggests values for an argument while a person is still typing it, through
+     * completion/complete. The reference names this prompt, and the SDK checks that the
+     * argument exists on it before the handler runs.
+     */
+    public SyncCompletionSpecification completion() {
+        return new SyncCompletionSpecification(new PromptReference(NAME),
+                (exchange, request) -> complete(request.argument().name(), request.argument().value()));
+    }
+
     GetPromptResult get(Map<String, Object> rawArguments) {
-        // arguments() is null, not an empty map, when a client sends no arguments at all.
+        // arguments() is null, not an empty map, when a client omits arguments entirely.
         Map<String, Object> arguments = rawArguments == null ? Map.of() : rawArguments;
 
         // Marking an argument required does not make the SDK enforce it. prompts/get
-        // performs no validation, unlike tools/call, so the check belongs here.
+        // does not validate anything, unlike tools/call, so the check belongs here.
         Object rawCustomerId = arguments.get("customerId");
         if (rawCustomerId == null || rawCustomerId.toString().isBlank()) {
             throw McpError.builder(ErrorCodes.INVALID_PARAMS)
@@ -63,10 +78,14 @@ public final class AccountReviewPrompt {
                     .build();
         }
 
-        // .toString() rather than a (String) cast: arguments arrive as parsed JSON, so a
-        // client that sends 42 hands you an Integer and the cast would throw.
+        // .toString() instead of a (String) cast: arguments arrive as parsed JSON, so a
+        // client that sends 42 hands you an Integer and the cast would throw an exception.
         String customerId = rawCustomerId.toString();
-        String tone = arguments.getOrDefault("tone", "brief").toString();
+
+        // getOrDefault would return null for a client that sends "tone": null,
+        // because a key mapped to null is still a mapping.
+        Object rawTone = arguments.get("tone");
+        String tone = rawTone == null ? "brief" : rawTone.toString();
 
         CustomerRepository.Customer customer = repository.searchAsync(customerId, 1).join().stream()
                 .filter(c -> c.id().equalsIgnoreCase(customerId))
@@ -79,6 +98,21 @@ public final class AccountReviewPrompt {
                         new PromptMessage(Role.USER, TextContent.builder(instruction(customer, contacts, tone)).build())))
                 .description("Account review for " + customer.name())
                 .build();
+    }
+
+    CompleteResult complete(String argumentName, String typedSoFar) {
+        List<String> candidates = switch (argumentName) {
+            case "customerId" -> repository.allAsync().join().stream()
+                    .map(CustomerRepository.Customer::id)
+                    .toList();
+            case "tone" -> List.of("brief", "formal");
+            default -> List.of();
+        };
+        String prefix = typedSoFar.toLowerCase(Locale.ROOT);
+        List<String> matches = candidates.stream()
+                .filter(value -> value.toLowerCase(Locale.ROOT).startsWith(prefix))
+                .toList();
+        return new CompleteResult(new CompleteCompletion(matches, matches.size(), false));
     }
 
     private static String instruction(CustomerRepository.Customer customer,
@@ -118,8 +152,8 @@ public final class AccountReviewPrompt {
 
                 %s
 
-                Work only from the account data above. If something is not there, say it is
-                not there rather than guessing, and never invent a contact or a payment.
+                Work only from the account data above. If something is not there, say so,
+                and never invent a contact or a payment.
                 """.formatted(
                 customer.name(),
                 customer.id(),
