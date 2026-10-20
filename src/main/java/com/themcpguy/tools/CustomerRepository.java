@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * Both methods return CompletableFuture so that non-reactive backends (JDBC, JPA,
  * a REST client) compose cleanly via Mono.fromFuture.
- *
+ * <p>
  * In a real application this would be a JPA repository or an HTTP client. Here it is
  * an interface with a small in-memory implementation, so the seam you would replace
  * is obvious and a test can substitute a repository that fails on purpose.
@@ -35,7 +35,7 @@ public interface CustomerRepository {
     }
 
     /**
-     * Seeded with three customers and no contacts. The lists are concurrent because
+     * Seeded with three customers and an empty contact list. The lists are concurrent because
      * the async server dispatches tool calls on several threads, so a search can
      * genuinely overlap an add.
      */
