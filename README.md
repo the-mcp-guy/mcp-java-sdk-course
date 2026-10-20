@@ -51,8 +51,8 @@ git diff class_6 class_7
 
 These hold for every class in the series:
 
-- **Java 17 minimum, Java 21 recommended.** The MCP Java SDK requires 17; the
-  course targets 21 for virtual threads.
+- **Java 21.** The MCP Java SDK itself runs on 17, but the course code uses
+  `Math.clamp` (Class 3) and `Thread.sleep(Duration)` (Class 6), which need 21.
 - **Maven 3.9+**
 - **Claude Desktop**, used as the MCP client that launches your stdio server.
 - **Claude Code or `curl`**, for the HTTP server in Class 9.
@@ -101,7 +101,7 @@ is never read.
 Run the tests with:
 
 ```bash
-mvn verify        # 17 unit tests, then package, then 11 integration tests
+mvn verify        # 19 unit tests, then package, then 11 integration tests
 mvn test          # unit tests only
 ```
 

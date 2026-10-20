@@ -42,7 +42,7 @@ final class McpTestServer {
     }
 
     /**
-     * Finds the packaged JAR by asking the classloader where this test class came from.
+     * Finds the packaged JAR by asking the class loader where this test class came from.
      * That is target/test-classes, so its parent is target, which is where the JAR lands.
      * The shade plugin also leaves original-*.jar behind, which is the unshaded one.
      */

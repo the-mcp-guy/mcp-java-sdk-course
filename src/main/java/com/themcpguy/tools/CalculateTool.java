@@ -42,7 +42,7 @@ public final class CalculateTool {
                         sqrt, abs, floor, ceil, and round(value, places).
                         Examples: "2 + 2", "sqrt(144)", "2^10", "round(3.14159, 2)".
                         Use for arithmetic and maths. Do not use for currency conversion,
-                        because there are no live exchange rates here.
+                        because this tool cannot look up exchange rates.
                         """)
                 .annotations(ToolAnnotations.builder()
                         .readOnlyHint(true)
