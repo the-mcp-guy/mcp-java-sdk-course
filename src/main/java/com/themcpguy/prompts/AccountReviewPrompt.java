@@ -51,7 +51,7 @@ public final class AccountReviewPrompt {
     }
 
     GetPromptResult get(Map<String, Object> rawArguments) {
-        // arguments() is null, not an empty map, when a client sends no arguments at all.
+        // arguments() is null, not an empty map, when a client omits arguments entirely.
         Map<String, Object> arguments = rawArguments == null ? Map.of() : rawArguments;
 
         // Marking an argument required does not make the SDK enforce it. prompts/get
@@ -63,7 +63,7 @@ public final class AccountReviewPrompt {
                     .build();
         }
 
-        // .toString() rather than a (String) cast: arguments arrive as parsed JSON, so a
+        // .toString() instead of a (String) cast: arguments arrive as parsed JSON, so a
         // client that sends 42 hands you an Integer and the cast would throw.
         String customerId = rawCustomerId.toString();
         String tone = arguments.getOrDefault("tone", "brief").toString();
@@ -119,7 +119,7 @@ public final class AccountReviewPrompt {
                 %s
 
                 Work only from the account data above. If something is not there, say it is
-                not there rather than guessing, and never invent a contact or a payment.
+                not there instead of guessing, and never invent a contact or a payment.
                 """.formatted(
                 customer.name(),
                 customer.id(),

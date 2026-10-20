@@ -65,7 +65,7 @@ public final class EscalationNotePrompt {
                                 .build()),
 
                         // Putting words in the assistant's mouth. The model continues from here
-                        // rather than starting from nothing, which pins the format.
+                        // instead of starting from nothing, which pins the format.
                         new PromptMessage(Role.ASSISTANT, TextContent.builder(
                                 "ESCALATION NOTE\nAccount:").build())))
                 .description("Escalation note for " + customerId)

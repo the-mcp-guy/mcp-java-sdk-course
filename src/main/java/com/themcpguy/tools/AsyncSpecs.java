@@ -31,7 +31,7 @@ public final class AsyncSpecs {
                 .build();
     }
 
-    /** The same wrapper for prompts, added in Class 5. AsyncPromptSpecification has no builder. */
+    /** The same wrapper for prompts, added in Class 5. AsyncPromptSpecification does not offer a builder. */
     public static AsyncPromptSpecification asAsync(SyncPromptSpecification sync) {
         var handler = sync.promptHandler();
         return new AsyncPromptSpecification(sync.prompt(), (exchange, request) -> Mono

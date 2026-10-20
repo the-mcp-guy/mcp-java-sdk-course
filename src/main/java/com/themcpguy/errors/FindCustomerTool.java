@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * Finds exactly one customer, which is where the emptiness trap lives: findFirst()
  * gives an Optional, Mono.justOrEmpty turns "absent" into an empty Mono, and an empty
- * Mono means the handler emits nothing at all.
+ * Mono means the handler never emits at all.
  * <p>
  * Registered twice by ErrorsMcpServer, once with defaultIfEmpty and once without, so
  * the difference is visible on the wire.

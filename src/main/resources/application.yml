@@ -6,7 +6,7 @@ server:
 
 mcp:
   endpoint: /mcp
-  # An empty list rejects everything rather than allowing everything.
+  # An empty list rejects everything instead of allowing everything.
   allowed-origins:
     - http://localhost:8080
   # These are matched against the Host header exactly, so the port has to be there.
