@@ -34,10 +34,12 @@ public class PromptsMcpServer {
                 .serverInfo("acme-prompts", "1.0.0")
                 .capabilities(ServerCapabilities.builder()
                         .prompts(true)            // listChanged
+                        .completions()            // completion/complete, for the argument suggestions
                         .resources(false, false)  // no subscriptions here; Class 4 has those
                         .build())
                 .prompts(AsyncSpecs.asAsync(accountReview.spec()),
                         AsyncSpecs.asAsync(escalationNote.spec()))
+                .completions(AsyncSpecs.asAsync(accountReview.completion()))
                 .resourceTemplates(profile.spec())
                 .build();
 

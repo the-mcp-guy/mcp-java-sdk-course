@@ -1,7 +1,9 @@
 package com.themcpguy.tools;
 
+import io.modelcontextprotocol.server.McpServerFeatures.AsyncCompletionSpecification;
 import io.modelcontextprotocol.server.McpServerFeatures.AsyncPromptSpecification;
 import io.modelcontextprotocol.server.McpServerFeatures.AsyncToolSpecification;
+import io.modelcontextprotocol.server.McpServerFeatures.SyncCompletionSpecification;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncPromptSpecification;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.server.McpSyncServerExchange;
@@ -31,10 +33,18 @@ public final class AsyncSpecs {
                 .build();
     }
 
-    /** The same wrapper for prompts, added in Class 5. AsyncPromptSpecification has no builder. */
+    /** The same wrapper for prompts, added in Class 5. AsyncPromptSpecification does not offer a builder. */
     public static AsyncPromptSpecification asAsync(SyncPromptSpecification sync) {
         var handler = sync.promptHandler();
         return new AsyncPromptSpecification(sync.prompt(), (exchange, request) -> Mono
+                .fromCallable(() -> handler.apply(new McpSyncServerExchange(exchange), request))
+                .subscribeOn(Schedulers.boundedElastic()));
+    }
+
+    /** The same wrapper for completions, added in Class 5. */
+    public static AsyncCompletionSpecification asAsync(SyncCompletionSpecification sync) {
+        var handler = sync.completionHandler();
+        return new AsyncCompletionSpecification(sync.referenceKey(), (exchange, request) -> Mono
                 .fromCallable(() -> handler.apply(new McpSyncServerExchange(exchange), request))
                 .subscribeOn(Schedulers.boundedElastic()));
     }

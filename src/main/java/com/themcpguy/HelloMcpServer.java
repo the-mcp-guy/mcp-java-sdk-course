@@ -12,16 +12,6 @@ import io.modelcontextprotocol.spec.McpSchema.Tool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Minimal MCP server: one tool, 'echo', over stdio. The smallest piece of code that
- * exercises the full request lifecycle (initialize, capability negotiation, tools/list,
- * tools/call) and proves the SDK, the transport, and the tool dispatch all wire up
- * correctly.
- * <p>
- * Run as a fat JAR; point Claude Desktop / Cursor / Zed at it via stdio.
- * <p>
- * See course Module 2: <a href="https://themcpguy.com/docs/mcp-java-sdk/your-first-mcp-server">...</a>
- */
 public class HelloMcpServer {
 
     private static final Logger log = LoggerFactory.getLogger(HelloMcpServer.class);
