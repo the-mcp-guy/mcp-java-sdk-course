@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 /**
  * Starts one of the course servers as a subprocess and hands back a connected client.
  * <p>
- * The JAR is located rather than hard coded, so renaming the project or changing its
+ * The JAR is located instead of hard coded, so renaming the project or changing its
  * version does not break the tests, and no build tool or IDE setting is required.
  */
 final class McpTestServer {
@@ -42,7 +42,7 @@ final class McpTestServer {
     }
 
     /**
-     * Finds the packaged JAR by asking the classloader where this test class came from.
+     * Finds the packaged JAR by asking the class loader where this test class came from.
      * That is target/test-classes, so its parent is target, which is where the JAR lands.
      * The shade plugin also leaves original-*.jar behind, which is the unshaded one.
      */

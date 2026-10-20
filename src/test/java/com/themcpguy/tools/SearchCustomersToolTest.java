@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * An asynchronous handler returns Mono&lt;CallToolResult&gt;, so the assertions go inside
- * a StepVerifier rather than being made on a returned value.
+ * a StepVerifier instead of being made on a returned value.
  */
 class SearchCustomersToolTest {
 
