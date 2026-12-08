@@ -1,6 +1,7 @@
 package com.themcpguy.tools;
 
 import java.time.Duration;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.NoSuchElementException;
@@ -25,7 +26,7 @@ public interface CustomerRepository {
     record Contact(String id, String customerId, String name, String email) {
     }
 
-    /** Matches a customer by its own details, or by any of its contacts. */
+    /** Matches a customer by its own details, or by any of its contacts. An exact id match comes first. */
     CompletableFuture<List<Customer>> searchAsync(String query, int limit);
 
     /** Fails with NoSuchElementException if customerId does not exist. */
@@ -84,6 +85,9 @@ public interface CustomerRepository {
                 misbehave();
                 return customers.stream()
                         .filter(c -> matches(c, needle, query))
+                        // An exact id match goes first, so a limit of 1 cannot cut it off behind a
+                        // customer that only mentions that id in a contact.
+                        .sorted(Comparator.comparing(c -> !c.id().equalsIgnoreCase(query)))
                         .limit(limit)
                         .toList();
             });
@@ -122,12 +126,15 @@ public interface CustomerRepository {
         @Override
         public CompletableFuture<Contact> addContactAsync(String customerId, String name, String email) {
             return CompletableFuture.supplyAsync(() -> {
-                boolean exists = customers.stream().anyMatch(c -> c.id().equalsIgnoreCase(customerId));
-                if (!exists) {
-                    throw new NoSuchElementException("no customer with id '" + customerId + "'");
-                }
+                // Store the id as the customer on file spells it, so a caller who writes
+                // cust-2 still adds the contact under CUST-2.
+                Customer customer = customers.stream()
+                        .filter(c -> c.id().equalsIgnoreCase(customerId))
+                        .findFirst()
+                        .orElseThrow(() -> new NoSuchElementException(
+                                "no customer with id '" + customerId + "'"));
                 Contact created = new Contact(
-                        "CONTACT-" + nextContactId.getAndIncrement(), customerId, name, email);
+                        "CONTACT-" + nextContactId.getAndIncrement(), customer.id(), name, email);
                 contacts.add(created);
                 return created;
             });
